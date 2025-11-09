@@ -1,0 +1,36 @@
+trigger:
+- main
+
+pool:
+  jay
+
+steps:
+- task: TerraformInstaller@1
+  inputs:
+    terraformVersion: 'latest'
+
+- task: TerraformTask@5
+  inputs:
+    provider: 'azurerm'
+    command: 'init'
+    workingDirectory: '$(System.DefaultWorkingDirectory)/Dev'
+    backendServiceArm: 'jay'
+    backendAzureRmResourceGroupName: 'jay_rg'
+    backendAzureRmStorageAccountName: 'jaystg'
+    backendAzureRmContainerName: 'jaycnt'
+    backendAzureRmKey: 'terraform.tfstate'
+
+- task: TerraformTask@5
+  inputs:
+    provider: 'azurerm'
+    command: 'plan'
+    workingDirectory: '$(System.DefaultWorkingDirectory)/Dev'
+    environmentServiceNameAzureRM: 'jay'
+
+- task: TerraformTask@5
+  inputs:
+    provider: 'azurerm'
+    command: 'apply'
+    workingDirectory: '$(System.DefaultWorkingDirectory)/Dev'
+    commandOptions: '-auto-approve'
+    environmentServiceNameAzureRM: 'jay'
